@@ -55,12 +55,34 @@ class MusicDataService {
   }
 
   /**
-   * maimai APIレスポンスのdataキーを正規化（REMAS → ReMAS）
+   * APIの難易度データからレベル値を取り出す
+   * （{ level, const, ... } のオブジェクト形式と、レベル値そのままの形式の両方に対応）
    */
-  private normalizeMaimaiKeys(data: { [key: string]: string }): { [key: string]: string } {
-    const normalized: { [key: string]: string } = {}
+  private extractLevel(value: unknown): string | number {
+    if (value !== null && typeof value === 'object' && 'level' in value) {
+      return (value as { level: string | number }).level
+    }
+    return value as string | number
+  }
+
+  /**
+   * 難易度→レベルのマップに変換（各値からレベルを抽出）
+   */
+  private extractLevels(data: { [key: string]: unknown }): { [key: string]: string | number } {
+    const result: { [key: string]: string | number } = {}
     for (const [key, value] of Object.entries(data)) {
-      normalized[key === 'REMAS' ? 'ReMAS' : key] = value
+      result[key] = this.extractLevel(value)
+    }
+    return result
+  }
+
+  /**
+   * maimai APIレスポンスのdataキーを正規化（REMAS → ReMAS）し、レベル値を抽出
+   */
+  private normalizeMaimaiKeys(data: { [key: string]: unknown }): { [key: string]: string | number } {
+    const normalized: { [key: string]: string | number } = {}
+    for (const [key, value] of Object.entries(data)) {
+      normalized[key === 'REMAS' ? 'ReMAS' : key] = this.extractLevel(value)
     }
     return normalized
   }
@@ -140,7 +162,11 @@ class MusicDataService {
         return this.transformMaimaiData(data.songs)
       }
 
-      return data.songs
+      // 難易度ごとの { level, const, ... } オブジェクトからレベル値を抽出
+      return data.songs.map(song => ({
+        ...song,
+        data: this.extractLevels(song.data || {}),
+      }))
     } catch (error) {
       console.error('Failed to load music data:', error)
       // エラーが発生しても空の配列を返す（フォールバック）

@@ -8,7 +8,7 @@ export interface MusicData {
     hasBothTypes?: boolean // maimai用: STDとDX両方が存在する場合true
   }
   data: {
-    [diff: string]: string // 難易度名をキー、レベルを値とする
+    [diff: string]: string | number // 難易度名をキー、レベルを値とする（APIによっては数値で返る）
   }
 }
 
@@ -184,14 +184,16 @@ function getTargetSentence(data: MusicData, format: string, diff: string, gamemo
 }
 
 // レベル値を表示用に正規化（.5→+, .6→+）
-function normalizeLevel(level: string, gamemode: number): string {
-  if ((gamemode === GAMEMODE_CHUNITHM || gamemode === GAMEMODE_ONGEKI) && level.endsWith('.5')) {
-    return level.slice(0, -2) + '+'
+// APIのレベル値が数値型で返ることがあるため、文字列に変換してから処理する
+function normalizeLevel(level: string | number, gamemode: number): string {
+  const levelStr = String(level)
+  if ((gamemode === GAMEMODE_CHUNITHM || gamemode === GAMEMODE_ONGEKI) && levelStr.endsWith('.5')) {
+    return levelStr.slice(0, -2) + '+'
   }
-  if (gamemode === GAMEMODE_MAIMAI && level.endsWith('.6')) {
-    return level.slice(0, -2) + '+'
+  if (gamemode === GAMEMODE_MAIMAI && levelStr.endsWith('.6')) {
+    return levelStr.slice(0, -2) + '+'
   }
-  return level
+  return levelStr
 }
 
 // 最も可能性の高い難易度を推定
