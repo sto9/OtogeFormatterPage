@@ -17,7 +17,8 @@ class FormatterAPIService {
   private apiUrl: string
 
   constructor() {
-    this.apiUrl = 'https://script.google.com/macros/s/AKfycbz5u5PXUo5o2OHjgumeh0YlSACW-dPBZazyfvoMhT4u6yIivSzUApb2TT99njJZf0sf/exec'
+    // 表記揺れ修正 API(旧: GAS の OtogeFormatterGAS)。対応機種は chunithm / sdvx のみ
+    this.apiUrl = 'https://functions.nurunchu.com/find-similar-music'
   }
 
   /**
@@ -47,8 +48,7 @@ class FormatterAPIService {
     songs: string[]
   ): Promise<{ results: string[]; types: string[] }> {
     try {
-      // GASのCORS制限を回避するため、Content-Typeをtext/plainにする
-      // これによりプリフライトリクエストが発生しない
+      // Content-Type を text/plain にして、プリフライトリクエストを発生させない
       const response = await fetch(this.apiUrl, {
         method: 'POST',
         redirect: 'follow',

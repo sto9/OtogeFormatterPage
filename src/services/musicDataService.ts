@@ -25,7 +25,8 @@ class MusicDataService {
   }
 
   constructor() {
-    this.apiUrl = 'https://script.google.com/macros/s/AKfycbz5u5PXUo5o2OHjgumeh0YlSACW-dPBZazyfvoMhT4u6yIivSzUApb2TT99njJZf0sf/exec'
+    // nurunchu.com API の全曲データ(旧: GAS の OtogeMusicStorage)。GET {apiUrl}/{chunithm|sdvx|maimai|ongeki}
+    this.apiUrl = 'https://api.nurunchu.com/v1/otoge-music'
   }
 
   /**
@@ -141,8 +142,7 @@ class MusicDataService {
     const gameType = gameTypeMap[gamemode] || 'chunithm'
 
     try {
-      // GETリクエストでクエリパラメータを使用（エイリアス付き）
-      const url = `${this.apiUrl}?gameType=${gameType}&includeAlias=true`
+      const url = `${this.apiUrl}/${gameType}`
 
       const response = await fetch(url, {
         method: 'GET',
